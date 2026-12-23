@@ -1,0 +1,57 @@
+/// Aeropuertos con coordenadas. Fuente: OurAirports y BTS.
+table Aeropuertos
+	lineageTag: 9286a7d8-94b3-4b13-8bf9-8ba02b79452e
+
+	/// Código IATA.
+	column Aeropuerto
+		dataType: string
+		isKey
+		lineageTag: 526392c7-d656-4d2f-83c3-d0403fca5354
+		summarizeBy: none
+		sourceColumn: Aeropuerto
+
+	/// Ciudad.
+	column Ciudad
+		dataType: string
+		lineageTag: 1230e74a-3735-441d-b700-6d2948af3e6a
+		summarizeBy: none
+		sourceColumn: Ciudad
+
+	/// Estado o territorio.
+	column Estado
+		dataType: string
+		lineageTag: cf0862c5-2190-4b35-954b-76fbbcfc664f
+		summarizeBy: none
+		sourceColumn: Estado
+
+	/// Latitud.
+	column Latitud
+		dataType: double
+		lineageTag: 3b1287f1-febf-4a8d-9054-d52800e49a17
+		summarizeBy: none
+		sourceColumn: Latitud
+
+	/// Longitud.
+	column Longitud
+		dataType: double
+		lineageTag: 2a75abb2-acd6-46e0-90a9-17a1cd752fbb
+		summarizeBy: none
+		sourceColumn: Longitud
+
+	/// Zona horaria local.
+	column 'Zona horaria'
+		dataType: string
+		lineageTag: 7619ea22-ade8-415e-b3a1-af6e3237429d
+		summarizeBy: none
+		sourceColumn: Zona horaria
+
+	partition Aeropuertos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Carpeta & "\Aeropuertos.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabeceras, {{"Aeropuerto", type text}, {"Ciudad", type text}, {"Estado", type text}, {"Latitud", type number}, {"Longitud", type number}, {"Zona horaria", type text}}, "en-US")
+				in
+				    Tipos
+

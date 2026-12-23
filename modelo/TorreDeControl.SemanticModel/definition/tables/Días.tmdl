@@ -1,0 +1,48 @@
+/// Los tres viernes: 12, 19 y 26 de julio de 2024.
+table Días
+	lineageTag: 179a4844-b1af-4b15-8774-2d6da09074b7
+
+	/// Fecha.
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 8ec4f73b-b612-4fa3-9c2c-0930e4d4e7e4
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Nombre corto.
+	column Día
+		dataType: string
+		lineageTag: 4f71530c-2006-4ec5-8cfb-9ed2d9031b4a
+		summarizeBy: none
+		sourceColumn: Día
+		sortByColumn: Orden
+
+	/// Qué día es.
+	column Descripción
+		dataType: string
+		lineageTag: 126ade80-6b6c-4a22-9f50-6373a24cde91
+		summarizeBy: none
+		sourceColumn: Descripción
+
+	/// Orden.
+	column Orden
+		dataType: int64
+		formatString: 0
+		lineageTag: f0e7b513-b7dd-4fbc-a6f1-86d6b7a34628
+		summarizeBy: none
+		sourceColumn: Orden
+
+	partition Días = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Carpeta & "\Dias.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabeceras, {{"Fecha", type date}, {"Día", type text}, {"Descripción", type text}, {"Orden", Int64.Type}}, "en-US")
+				in
+				    Tipos
+

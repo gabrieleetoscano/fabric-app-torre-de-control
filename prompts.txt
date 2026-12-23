@@ -1,0 +1,58 @@
+
+=== PROMPT 1 · La torre (adjunta imagenes/referencia_1_torre.png) ===
+
+Crea la app «Torre de control» con el modelo semántico TorreDeControl.
+
+QUIÉN Y PARA QUÉ. La usa el responsable de guardia de un centro de control. Quiere volver a ver, minuto a minuto, los vuelos nacionales de EE. UU. del viernes 19 de julio de 2024, el día del fallo de CrowdStrike, y compararlos con el viernes anterior (12) y el siguiente (26). Se proyecta a 1920×1080, a pantalla completa y sin scroll. Textos en español y números es-ES.
+
+DISEÑO. La imagen adjunta es la referencia: copia composición, jerarquía y colores. Solo modo oscuro, sin botón de tema. Fondo #08151C, mapa #0F2430, bordes #23424F. A tiempo #7FE3D4, con retraso #FFB347, cancelado #FF4D4F. Tipografías Barlow, Barlow Condensed e IBM Plex Mono. Nada de tarjetas con sombra: líneas finas y mucho mapa.
+
+CÓMO DIBUJARLO. Es una visualización a medida. Te autorizo a construir el mapa y la línea de tiempo desde cero con Canvas o SVG y requestAnimationFrame. No uses Vega-Lite para ellos, no instales librerías y no descargues mapas. Dibuja sin volver a renderizar React en cada fotograma.
+
+DATOS. Nada inventado: todo sale del modelo. Carga los tres viernes una vez, con una consulta por día y todas sus filas (unas 21.500), sin TOPN y sin agregar. Esta consulta ya está probada; cambia solo el día:
+
+EVALUATE SELECTCOLUMNS ( FILTER ( Vuelos, Vuelos[Fecha] = DATE ( 2024, 7, 19 ) ), "Vuelo", Vuelos[Vuelo], "Compania", Vuelos[Compañía], "Origen", Vuelos[Origen], "Destino", Vuelos[Destino], "Estado", Vuelos[Estado vuelo], "Programado", Vuelos[Minuto programado], "Despegue", COALESCE ( Vuelos[Minuto despegue], -9999 ), "Aterrizaje", COALESCE ( Vuelos[Minuto aterrizaje], -9999 ), "Retraso", COALESCE ( Vuelos[Retraso llegada (min)], -9999 ) ) ORDER BY [Programado]
+
+Los minutos se cuentan desde las 00:00 de Nueva York y pueden pasar de 1440; -9999 significa que no hay dato. El reloj va de 0 a 1740. «Estado vuelo» vale A tiempo, Con retraso, Cancelado o Desviado. Aeropuertos trae latitud y longitud; Compañías, el nombre. Mapa trae los contornos: agrupa por Estado y Parte, ordena por Orden y cierra cada polígono. Usa la proyección de Albers (paralelos 29,5 y 45,5; centro -96, 37,5), centrada en los 48 estados contiguos.
+
+EL MAPA. Cada vuelo con Despegue <= reloj < Aterrizaje es un punto brillante que avanza por el círculo máximo entre su origen y su destino, con una estela corta que se apaga. Cada cancelación, a su hora programada, lanza un anillo rojo desde el aeropuerto de origen y hace crecer un halo rojo que se queda. Etiqueta los 14 aeropuertos con más salidas.
+
+LA PANTALLA. Arriba: título, reloj enorme y botones Viernes 12, 19 y 26 (empieza en el 19). A la derecha: en el aire ahora, cancelados hasta ahora y % de llegadas con retraso, cada cifra con la del día 26 a la misma hora; debajo, ranking de aerolíneas por cancelados que se reordena en vivo. Abajo: reproducir o pausar, velocidad 1×, 3× y 6× (10, 30 y 60 minutos por segundo) y una línea de tiempo que se arrastra, con el área de vuelos en el aire, el día 26 en línea discontinua y dos marcas rojas el día 19: 00:09 fallo y 01:27 corregido.
+
+INTERACCIONES. Clic en una aerolínea o en un aeropuerto: filtra mapa y cifras. Otro clic quita el filtro.
+
+Antes de terminar, comprueba con el modelo que el día 19 acaba con 3.548 cancelados de 21.468 vuelos programados.
+
+=== PROMPT 2 · Los dos viernes a la vez (adjunta imagenes/referencia_2_comparar.png) ===
+
+Añade arriba el botón «Comparar 19 y 26». Al activarlo, divide el mapa en dos, viernes 19 a la izquierda y viernes 26 a la derecha, con el mismo reloj, la misma velocidad y los mismos filtros. Los botones de día quedan desactivados mientras se compara. La imagen adjunta es la referencia. No cambies nada más.
+
+=== PROMPT 3 · Un cambio sobre un elemento (en Edit, selecciona el mapa y fíjalo como contexto) ===
+
+Al pasar el ratón por un aeropuerto, muestra una ficha pequeña con su ciudad, los vuelos programados hasta la hora del reloj, los cancelados y el porcentaje. No cambies nada más.
+
+=== SI ALGO SALE MAL (uno cada vez) ===
+
+A · Faltan vuelos o los números no cuadran:
+Comprueba cuántas filas devuelve la consulta de vuelos del día 19: tienen que ser 21.468. Si son menos, quita cualquier límite, TOPN o agregación y usa la consulta que te di, sin cambios.
+
+B · El mapa sale vacío o deformado:
+Dibuja primero solo los contornos de la tabla Mapa: un polígono por Estado y Parte, puntos ordenados por Orden, x = Longitud e y = Latitud con la proyección de Albers. Cuando se vean los 48 estados, vuelve a dibujar los vuelos encima.
+
+C · Ha usado un gráfico estándar en lugar del mapa animado:
+Sustituye ese gráfico por un Canvas dibujado desde cero, como te autoricé. Sin librerías nuevas.
+
+D · Va a tirones:
+El reloj y el dibujo del mapa tienen que vivir fuera del estado de React, en un ref y un requestAnimationFrame. Actualiza las cifras del panel como mucho 10 veces por segundo. Calcula las rutas una sola vez.
+
+E · El diseño no se parece a la imagen:
+Compara la app con la imagen adjunta, enumera las diferencias de composición, tamaño y color, y corrígelas todas. (Vuelve a adjuntar la imagen.)
+
+=== PARA TUS DATOS (rellena los corchetes) ===
+
+Crea la app «[nombre]» con el modelo semántico [modelo]. La usa [quién] para [decisión que toma]. Se ve en [pantalla]. Textos en español.
+La imagen adjunta es la referencia de diseño.
+Es una visualización a medida: te autorizo a dibujar el mapa y la línea de tiempo desde cero con Canvas, sin Vega-Lite, sin librerías nuevas y sin descargar mapas.
+Datos: solo del modelo. La tabla [movimientos] tiene una fila por [pedido, reparto o visita], con origen [columna], destino [columna], salida [columna] y llegada [columna]. Las coordenadas están en [tabla]. Trae todas las filas de [periodo], que son [número].
+Quiero ver cada [pedido] moverse de su origen a su destino a lo largo del día, en rojo lo que [falla], y a la derecha [tres cifras] comparadas con [un día normal].
+Antes de terminar, comprueba con el modelo que [total conocido].

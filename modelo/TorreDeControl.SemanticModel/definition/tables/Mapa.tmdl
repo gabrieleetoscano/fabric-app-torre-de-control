@@ -1,0 +1,51 @@
+/// Contorno de los estados contiguos de EE. UU., punto a punto, para dibujar el mapa sin servicios externos. Fuente: us-atlas (US Census Bureau).
+table Mapa
+	lineageTag: 140de07a-74e2-4e91-b09c-0c12ff4fff49
+
+	/// Estado.
+	column Estado
+		dataType: string
+		lineageTag: f960b53a-9934-4682-8769-811acb342bf4
+		summarizeBy: none
+		sourceColumn: Estado
+
+	/// Polígono dentro del estado.
+	column Parte
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c5fea18-ec94-466a-ac83-3ea14b644c73
+		summarizeBy: none
+		sourceColumn: Parte
+
+	/// Orden del punto.
+	column Orden
+		dataType: int64
+		formatString: 0
+		lineageTag: 69dc6506-f95c-4c27-9636-45ab69e9091f
+		summarizeBy: none
+		sourceColumn: Orden
+
+	/// Longitud.
+	column Longitud
+		dataType: double
+		lineageTag: dfb00f93-60dd-46b8-ab31-5477c98b8030
+		summarizeBy: none
+		sourceColumn: Longitud
+
+	/// Latitud.
+	column Latitud
+		dataType: double
+		lineageTag: 945febb9-ca3e-4bdd-8d91-2a70ce304055
+		summarizeBy: none
+		sourceColumn: Latitud
+
+	partition Mapa = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Carpeta & "\Mapa.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabeceras, {{"Estado", type text}, {"Parte", Int64.Type}, {"Orden", Int64.Type}, {"Longitud", type number}, {"Latitud", type number}}, "en-US")
+				in
+				    Tipos
+

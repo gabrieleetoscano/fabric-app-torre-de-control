@@ -1,0 +1,17 @@
+relationship rel-dia
+	fromColumn: Vuelos.Fecha
+	toColumn: Días.Fecha
+
+relationship rel-compania
+	fromColumn: Vuelos.Compañía
+	toColumn: Compañías.Compañía
+
+relationship rel-origen
+	fromColumn: Vuelos.Origen
+	toColumn: Aeropuertos.Aeropuerto
+
+relationship rel-destino
+	isActive: false
+	fromColumn: Vuelos.Destino
+	toColumn: Aeropuertos.Aeropuerto
+

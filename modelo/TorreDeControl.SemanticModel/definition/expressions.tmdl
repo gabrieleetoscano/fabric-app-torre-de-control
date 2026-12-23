@@ -1,0 +1,5 @@
+expression Carpeta = "C:\\TorreDeControl\\datos" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 46a5db44-efe6-4b5b-901e-4a3392cc8705
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,29 @@
+/// Aerolíneas que informan al BTS.
+table Compañías
+	lineageTag: f2b23256-9788-4245-8312-350b5db132ca
+
+	/// Código.
+	column Compañía
+		dataType: string
+		isKey
+		lineageTag: 65557aee-7a2b-4fef-b56d-6f2cfeb2befb
+		summarizeBy: none
+		sourceColumn: Compañía
+
+	/// Nombre de la aerolínea.
+	column Nombre
+		dataType: string
+		lineageTag: 78db5637-6ad9-4364-be76-70422d86c34f
+		summarizeBy: none
+		sourceColumn: Nombre
+
+	partition Compañías = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Carpeta & "\Companias.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabeceras, {{"Compañía", type text}, {"Nombre", type text}}, "en-US")
+				in
+				    Tipos
+

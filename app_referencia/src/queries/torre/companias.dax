@@ -1,0 +1,3 @@
+EVALUATE
+SELECTCOLUMNS ( 'Compañías', "Compania", 'Compañías'[Compañía], "Nombre", 'Compañías'[Nombre] )
+ORDER BY [Compania]

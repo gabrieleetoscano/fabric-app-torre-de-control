@@ -1,0 +1,142 @@
+/// Una fila por vuelo nacional de EE. UU. de los tres viernes. Fuente: BTS, On-Time Performance.
+table Vuelos
+	lineageTag: 0eebcff3-ef9f-4350-92ba-dd918cdd9c44
+
+	/// Vuelos con salida programada ese día.
+	measure 'Vuelos programados' = COUNTROWS ( Vuelos )
+		formatString: #,0
+		lineageTag: bdd6e39a-8b5a-4a89-a8e7-9dea9e88620d
+
+	/// Vuelos cancelados.
+	measure 'Vuelos cancelados' = CALCULATE ( [Vuelos programados], Vuelos[Estado vuelo] = "Cancelado" ) + 0
+		formatString: #,0
+		lineageTag: 2f9b2ee3-813a-4b5f-9747-d528e06e28ee
+
+	/// Cancelados sobre programados.
+	measure '% cancelados' = DIVIDE ( [Vuelos cancelados], [Vuelos programados] )
+		formatString: 0.0%
+		lineageTag: 2dfa8972-6b09-4cb4-8f15-1b05525d4b5a
+
+	/// Llegaron 15 minutos tarde o más.
+	measure 'Vuelos con retraso' = CALCULATE ( [Vuelos programados], Vuelos[Estado vuelo] = "Con retraso" ) + 0
+		formatString: #,0
+		lineageTag: 2c6c1a3c-eae7-4c64-9797-54badc504766
+
+	/// Con retraso sobre programados.
+	measure '% con retraso' = DIVIDE ( [Vuelos con retraso], [Vuelos programados] )
+		formatString: 0.0%
+		lineageTag: 75e58156-9b38-4d10-8ede-633cf73b6ec0
+
+	/// Programados menos cancelados.
+	measure 'Vuelos operados' = [Vuelos programados] - [Vuelos cancelados]
+		formatString: #,0
+		lineageTag: d639ef47-8bb4-4034-96e5-acd8f58b2436
+
+	/// Retraso medio en la llegada; los que llegan antes cuentan como 0.
+	measure 'Retraso medio (min)' = AVERAGEX ( Vuelos, IF ( NOT ISBLANK ( Vuelos[Retraso llegada (min)] ), MAX ( Vuelos[Retraso llegada (min)], 0 ) ) )
+		formatString: 0.0
+		lineageTag: 43bfbab3-d11f-4320-b964-b24ed576e7b5
+
+	/// Identificador del vuelo en el modelo.
+	column Id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 824ae5cf-2e96-4f86-8aa6-cfddaf932efe
+		summarizeBy: none
+		sourceColumn: Id
+
+	/// Día de la salida programada.
+	column Fecha
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8840d355-aa0a-40e3-83f6-717dcdb7d2f6
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Código de la aerolínea que opera.
+	column Compañía
+		dataType: string
+		lineageTag: 50a3f5ba-0391-4cc9-9a03-edcf2679be01
+		summarizeBy: none
+		sourceColumn: Compañía
+
+	/// Aerolínea y número.
+	column Vuelo
+		dataType: string
+		lineageTag: 0fa5a0d2-cbdb-438a-84d1-3005f37aad3d
+		summarizeBy: none
+		sourceColumn: Vuelo
+
+	/// Aeropuerto de salida (IATA).
+	column Origen
+		dataType: string
+		lineageTag: a389bb25-fc6e-4f63-8369-f82f6a6ca806
+		summarizeBy: none
+		sourceColumn: Origen
+
+	/// Aeropuerto de destino (IATA).
+	column Destino
+		dataType: string
+		lineageTag: d9a34a0f-a757-434c-8990-befd115d3f13
+		summarizeBy: none
+		sourceColumn: Destino
+
+	/// A tiempo, Con retraso (15 min o más en la llegada), Cancelado o Desviado.
+	column 'Estado vuelo'
+		dataType: string
+		lineageTag: 4633b908-501a-4056-a212-fa3af69f6e03
+		summarizeBy: none
+		sourceColumn: Estado vuelo
+
+	/// Motivo declarado por la aerolínea. Vacío si no se canceló.
+	column 'Motivo cancelación'
+		dataType: string
+		lineageTag: ae37ab9a-2bff-4dc1-8257-abd7fc9d4d7d
+		summarizeBy: none
+		sourceColumn: Motivo cancelación
+
+	/// Salida programada, en minutos desde las 00:00 hora de Nueva York del día.
+	column 'Minuto programado'
+		dataType: int64
+		formatString: 0
+		lineageTag: f1f6a2c7-eca8-4827-b474-a0a23410530b
+		summarizeBy: none
+		sourceColumn: Minuto programado
+
+	/// Despegue real, en minutos desde las 00:00 hora de Nueva York. Vacío si se canceló.
+	column 'Minuto despegue'
+		dataType: int64
+		formatString: 0
+		lineageTag: dc12baf9-e630-4a95-9d34-2254da2831fe
+		summarizeBy: none
+		sourceColumn: Minuto despegue
+
+	/// Aterrizaje real, en minutos desde las 00:00 hora de Nueva York (en desviados, estimado). Vacío si se canceló.
+	column 'Minuto aterrizaje'
+		dataType: int64
+		formatString: 0
+		lineageTag: a14a4c1d-9532-42cc-be14-f98f4a323114
+		summarizeBy: none
+		sourceColumn: Minuto aterrizaje
+
+	/// Minutos de retraso en la llegada; negativo si llegó antes.
+	column 'Retraso llegada (min)'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1baa540a-434a-445c-bf17-59e74373db19
+		summarizeBy: none
+		sourceColumn: Retraso llegada (min)
+
+	partition Vuelos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(Carpeta & "\Vuelos.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabeceras = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabeceras, {{"Id", Int64.Type}, {"Fecha", type date}, {"Compañía", type text}, {"Vuelo", type text}, {"Origen", type text}, {"Destino", type text}, {"Estado vuelo", type text}, {"Motivo cancelación", type text}, {"Minuto programado", Int64.Type}, {"Minuto despegue", Int64.Type}, {"Minuto aterrizaje", Int64.Type}, {"Retraso llegada (min)", Int64.Type}}, "en-US")
+				in
+				    Tipos
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "TorreDeControl"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2e21b460-c20a-4e03-8055-d9758a096c52"
+  }
+}

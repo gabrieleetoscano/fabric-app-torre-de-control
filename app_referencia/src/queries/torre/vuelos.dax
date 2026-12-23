@@ -1,0 +1,14 @@
+EVALUATE
+SELECTCOLUMNS (
+    FILTER ( Vuelos, Vuelos[Fecha] = DATE ( 2024, 7, /*DIA*/19 ) ),
+    "Vuelo", Vuelos[Vuelo],
+    "Compania", Vuelos[Compañía],
+    "Origen", Vuelos[Origen],
+    "Destino", Vuelos[Destino],
+    "Estado", Vuelos[Estado vuelo],
+    "Programado", Vuelos[Minuto programado],
+    "Despegue", COALESCE ( Vuelos[Minuto despegue], -9999 ),
+    "Aterrizaje", COALESCE ( Vuelos[Minuto aterrizaje], -9999 ),
+    "Retraso", COALESCE ( Vuelos[Retraso llegada (min)], -9999 )
+)
+ORDER BY [Programado]

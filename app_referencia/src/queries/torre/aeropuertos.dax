@@ -1,0 +1,3 @@
+EVALUATE
+SELECTCOLUMNS ( Aeropuertos, "Aeropuerto", Aeropuertos[Aeropuerto], "Ciudad", Aeropuertos[Ciudad], "Estado", Aeropuertos[Estado], "Lat", Aeropuertos[Latitud], "Lon", Aeropuertos[Longitud] )
+ORDER BY [Aeropuerto]

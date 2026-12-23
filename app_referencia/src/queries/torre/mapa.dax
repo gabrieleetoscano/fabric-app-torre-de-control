@@ -1,0 +1,3 @@
+EVALUATE
+SELECTCOLUMNS ( Mapa, "Estado", Mapa[Estado], "Parte", Mapa[Parte], "Orden", Mapa[Orden], "Lon", Mapa[Longitud], "Lat", Mapa[Latitud] )
+ORDER BY [Estado], [Parte], [Orden]
